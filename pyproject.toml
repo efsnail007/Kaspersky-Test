@@ -1,0 +1,21 @@
+[project]
+name = "kaspersky-test"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "snail",email = "sgefsnkiospch908@gmail.com"}
+]
+requires-python = "^3.13"
+dependencies = [
+    "pymorphy3 (>=2.0.6,<3.0.0)",
+    "openpyxl (>=3.1.5,<4.0.0)",
+    "pytest (>=9.0.2,<10.0.0)"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
