@@ -1,3 +1,5 @@
+import pytest
+
 from pathlib import Path
 
 from app.application.use_cases.process_report_file import ProcessReportFileUseCase
@@ -5,7 +7,13 @@ from app.domain.services.frequency_aggregator import FrequencyAggregationResult
 
 
 class StubAggregator:
-    def aggregate(self, lines: object) -> FrequencyAggregationResult:
+    def aggregate_text_stream(self, lines: object) -> FrequencyAggregationResult:
+        return FrequencyAggregationResult(total_lines=1, frequencies={})
+
+
+class ReadingStubAggregator:
+    def aggregate_text_stream(self, lines: object) -> FrequencyAggregationResult:
+        lines.read()
         return FrequencyAggregationResult(total_lines=1, frequencies={})
 
 
@@ -33,3 +41,19 @@ def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
     assert result.destination_path.suffix == ".xlsx"
     assert result.destination_path.name.startswith("report_")
     assert report_writer.destination_paths == [result.destination_path]
+
+
+def test_use_case_fails_on_invalid_utf8_input(tmp_path: Path) -> None:
+    source_path = tmp_path / "broken.txt"
+    source_path.write_bytes(b"\xff\xfe\xfa")
+
+    use_case = ProcessReportFileUseCase(
+        aggregator=ReadingStubAggregator(),
+        report_writer=StubReportWriter(),
+    )
+
+    with pytest.raises(UnicodeDecodeError):
+        use_case.execute(
+            source_path=source_path,
+            destination_path=tmp_path / "report.xlsx",
+        )

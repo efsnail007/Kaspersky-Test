@@ -9,10 +9,13 @@ class TextTokenizer:
         normalized_tokens: list[str] = []
 
         for token in tokens:
-            if token.count("-") >= 2:
-                normalized_tokens.extend(part for part in token.split("-") if part)
-                continue
-
-            normalized_tokens.append(token)
+            normalized_tokens.extend(self.expand_token(token))
 
         return normalized_tokens
+
+    @staticmethod
+    def expand_token(token: str) -> list[str]:
+        if token.count("-") >= 2:
+            return [part for part in token.split("-") if part]
+
+        return [token]
