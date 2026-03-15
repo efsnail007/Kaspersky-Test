@@ -6,10 +6,14 @@ from app.domain.services.word_normalizer import WordNormalizer
 
 
 class PymorphyWordNormalizer(WordNormalizer):
+    """Нормализует слова до лемм с помощью `pymorphy3`."""
+
     def __init__(self) -> None:
         self._morph = pymorphy3.MorphAnalyzer()
 
     def normalize(self, token: str) -> str | None:
+        """Возвращает нормальную форму слова или `None`."""
+
         return self._normalize_cached(token)
 
     @lru_cache(maxsize=50_000)

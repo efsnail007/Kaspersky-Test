@@ -5,18 +5,19 @@ from uuid import uuid4
 from app.domain.ports.report_writer import ReportWriter
 from app.domain.services.frequency_aggregator import (
     FrequencyAggregationResult, FrequencyAggregator)
-from app.domain.services.word_normalizer import WordNormalizer
-from app.infrastructure.reports.openpyxl_report_writer import \
-    OpenpyxlReportWriter
 
 
 @dataclass(slots=True)
 class ProcessReportFileResult:
+    """Результат обработки исходного файла и сохранения отчета."""
+
     aggregation_result: FrequencyAggregationResult
     destination_path: Path
 
 
 class ProcessReportFileUseCase:
+    """Обрабатывает текстовый файл и формирует XLSX-отчет."""
+
     def __init__(
         self,
         aggregator: FrequencyAggregator,
@@ -28,6 +29,8 @@ class ProcessReportFileUseCase:
     def execute(
         self, source_path: Path, destination_path: Path
     ) -> ProcessReportFileResult:
+        """Читает исходный файл, агрегирует статистику и пишет отчет."""
+
         unique_destination_path = self._build_unique_destination_path(destination_path)
 
         with source_path.open("r", encoding="utf-8", errors="strict") as source_file:
@@ -54,15 +57,3 @@ class ProcessReportFileUseCase:
         unique_suffix = uuid4().hex[:8]
         filename = f"{stem}_{unique_suffix}{suffix}"
         return destination_path.with_name(filename)
-
-
-def build_default_use_case(
-    normalizer: WordNormalizer,
-    chunk_size: int = FrequencyAggregator.DEFAULT_CHUNK_SIZE,
-) -> ProcessReportFileUseCase:
-    aggregator = FrequencyAggregator(
-        word_normalizer=normalizer,
-        chunk_size=chunk_size,
-    )
-    report_writer = OpenpyxlReportWriter()
-    return ProcessReportFileUseCase(aggregator=aggregator, report_writer=report_writer)

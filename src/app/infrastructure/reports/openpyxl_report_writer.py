@@ -6,32 +6,33 @@ from app.domain.services.frequency_aggregator import FrequencyAggregationResult
 
 
 class OpenpyxlReportWriter:
+    """Записывает результат агрегации в XLSX через openpyxl."""
+
     MAX_CELL_LENGTH = 32_767
 
     def write(
         self, destination_path: Path, aggregation_result: FrequencyAggregationResult
     ) -> None:
+        """Формирует и сохраняет итоговый Excel-отчет."""
+
         destination_path.parent.mkdir(parents=True, exist_ok=True)
 
         workbook = Workbook(write_only=True)
         worksheet = workbook.create_sheet(title="report")
-        max_line_count_chunks = self._get_max_line_count_chunks(
-            aggregation_result=aggregation_result
+        rendered_rows = self._build_rendered_rows(aggregation_result)
+        max_line_count_chunks = max(
+            (len(line_count_chunks) for _, _, line_count_chunks in rendered_rows),
+            default=1,
         )
         worksheet.append(
             self._build_header(max_line_count_chunks=max_line_count_chunks)
         )
 
-        for lemma in sorted(aggregation_result.frequencies):
-            frequency = aggregation_result.frequencies[lemma]
-            line_count_chunks = self._render_line_count_chunks(
-                line_counts=frequency.line_counts,
-                total_lines=aggregation_result.total_lines,
-            )
+        for lemma, total_count, line_count_chunks in rendered_rows:
             worksheet.append(
                 [
                     lemma,
-                    frequency.total_count,
+                    total_count,
                     *line_count_chunks,
                 ]
             )
@@ -54,23 +55,25 @@ class OpenpyxlReportWriter:
         return header
 
     @classmethod
-    def _get_max_line_count_chunks(
+    def _build_rendered_rows(
         cls, aggregation_result: FrequencyAggregationResult
-    ) -> int:
-        max_chunks = 1
+    ) -> list[tuple[str, int, list[str]]]:
+        rendered_rows: list[tuple[str, int, list[str]]] = []
 
-        for frequency in aggregation_result.frequencies.values():
-            max_chunks = max(
-                max_chunks,
-                len(
+        for lemma in sorted(aggregation_result.frequencies):
+            frequency = aggregation_result.frequencies[lemma]
+            rendered_rows.append(
+                (
+                    lemma,
+                    frequency.total_count,
                     cls._render_line_count_chunks(
                         line_counts=frequency.line_counts,
                         total_lines=aggregation_result.total_lines,
-                    )
-                ),
+                    ),
+                )
             )
 
-        return max_chunks
+        return rendered_rows
 
     @classmethod
     def _render_line_count_chunks(

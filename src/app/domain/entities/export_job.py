@@ -7,6 +7,8 @@ from app.domain.enums.export_job_status import ExportJobStatus
 
 @dataclass(slots=True)
 class ExportJob:
+    """Доменная сущность задания на экспорт отчета."""
+
     id: str
     source_file_name: str
     source_file_path: Path

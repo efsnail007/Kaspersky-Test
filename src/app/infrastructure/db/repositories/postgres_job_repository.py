@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,10 +9,14 @@ from app.infrastructure.db.models import ExportJobModel
 
 
 class PostgresJobRepository:
+    """Репозиторий заданий на экспорт поверх PostgreSQL и SQLAlchemy."""
+
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
     async def create(self, job: ExportJob) -> ExportJob:
+        """Сохраняет новое задание и возвращает доменную сущность."""
+
         model = ExportJobModel(
             id=job.id,
             source_file_name=job.source_file_name,
@@ -29,6 +33,8 @@ class PostgresJobRepository:
         return self._to_entity(model)
 
     async def get(self, job_id: str) -> ExportJob | None:
+        """Возвращает задание по идентификатору, если оно существует."""
+
         model = await self._session.get(ExportJobModel, job_id)
         if model is None:
             return None
@@ -40,19 +46,24 @@ class PostgresJobRepository:
         status: ExportJobStatus,
         *,
         error_message: str | None = None,
+        result_file_path: Path | None = None,
     ) -> ExportJob:
+        """Обновляет статус задания и связанные временные метки."""
+
         model = await self._session.get(ExportJobModel, job_id)
         if model is None:
             raise KeyError(f"Export job {job_id} was not found")
 
         model.status = status.value
         model.error_message = error_message
+        if result_file_path is not None:
+            model.result_file_path = str(result_file_path)
 
         if status == ExportJobStatus.PROCESSING and model.started_at is None:
-            model.started_at = datetime.utcnow()
+            model.started_at = datetime.now(UTC)
 
         if status in {ExportJobStatus.DONE, ExportJobStatus.FAILED}:
-            model.finished_at = datetime.utcnow()
+            model.finished_at = datetime.now(UTC)
 
         await self._session.commit()
         await self._session.refresh(model)

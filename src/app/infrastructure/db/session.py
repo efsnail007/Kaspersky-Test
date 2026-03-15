@@ -18,5 +18,7 @@ SessionLocal = async_sessionmaker(
 
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:
+    """Предоставляет асинхронную сессию базы данных для DI."""
+
     async with SessionLocal() as session:
         yield session

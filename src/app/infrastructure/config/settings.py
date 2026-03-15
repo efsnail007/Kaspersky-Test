@@ -5,6 +5,8 @@ from pathlib import Path
 
 
 def _load_env_file(path: Path) -> None:
+    """Подгружает переменные окружения из `.env`, если файл существует."""
+
     if not path.exists():
         return
 
@@ -19,6 +21,8 @@ def _load_env_file(path: Path) -> None:
 
 @dataclass(slots=True)
 class Settings:
+    """Настройки приложения и инфраструктурных подключений."""
+
     app_host: str
     app_port: int
     postgres_host: str
@@ -61,6 +65,8 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    """Возвращает кэшированный объект настроек."""
+
     _load_env_file(Path(".env"))
     return Settings(
         app_host=os.getenv("APP_HOST", "0.0.0.0"),

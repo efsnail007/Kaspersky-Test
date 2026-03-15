@@ -9,12 +9,16 @@ from app.domain.services.word_normalizer import WordNormalizer
 
 @dataclass(slots=True)
 class FrequencyAggregationResult:
+    """Результат агрегации частот по всему документу."""
+
     total_lines: int
     frequencies: dict[str, WordFrequency]
 
 
 @dataclass(slots=True)
 class StreamAggregationState:
+    """Промежуточное состояние потоковой обработки текста."""
+
     total_lines: int
     current_line_tokens: Counter[str]
     current_token_chars: list[str]
@@ -22,6 +26,8 @@ class StreamAggregationState:
 
 
 class FrequencyAggregator:
+    """Подсчитывает частоту слов по строкам и по всему файлу."""
+
     DEFAULT_CHUNK_SIZE = 1024 * 1024
 
     def __init__(
@@ -35,6 +41,8 @@ class FrequencyAggregator:
         self._chunk_size = chunk_size
 
     def aggregate(self, lines: Iterable[str]) -> FrequencyAggregationResult:
+        """Агрегирует статистику из набора строк в памяти."""
+
         frequencies: dict[str, WordFrequency] = {}
         total_lines = 0
 
@@ -50,6 +58,8 @@ class FrequencyAggregator:
         )
 
     def aggregate_text_stream(self, reader: TextIO) -> FrequencyAggregationResult:
+        """Агрегирует статистику из текстового потока, читая его частями."""
+
         frequencies: dict[str, WordFrequency] = {}
         state = StreamAggregationState(
             total_lines=0,
