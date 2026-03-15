@@ -19,21 +19,21 @@ class OpenpyxlReportWriter:
 
         workbook = Workbook(write_only=True)
         worksheet = workbook.create_sheet(title="report")
-        rendered_rows = self._build_rendered_rows(aggregation_result)
-        max_line_count_chunks = max(
-            (len(line_count_chunks) for _, _, line_count_chunks in rendered_rows),
-            default=1,
-        )
+        max_line_count_chunks = self._find_max_line_count_chunks(aggregation_result)
         worksheet.append(
             self._build_header(max_line_count_chunks=max_line_count_chunks)
         )
 
-        for lemma, total_count, line_count_chunks in rendered_rows:
+        for lemma in sorted(aggregation_result.frequencies):
+            frequency = aggregation_result.frequencies[lemma]
             worksheet.append(
                 [
                     lemma,
-                    total_count,
-                    *line_count_chunks,
+                    frequency.total_count,
+                    *self._render_line_count_chunks(
+                        line_counts=frequency.line_counts,
+                        total_lines=aggregation_result.total_lines,
+                    ),
                 ]
             )
 
@@ -55,31 +55,51 @@ class OpenpyxlReportWriter:
         return header
 
     @classmethod
-    def _build_rendered_rows(
+    def _find_max_line_count_chunks(
         cls, aggregation_result: FrequencyAggregationResult
-    ) -> list[tuple[str, int, list[str]]]:
-        rendered_rows: list[tuple[str, int, list[str]]] = []
+    ) -> int:
+        max_line_count_chunks = 1
 
-        for lemma in sorted(aggregation_result.frequencies):
-            frequency = aggregation_result.frequencies[lemma]
-            rendered_rows.append(
-                (
-                    lemma,
-                    frequency.total_count,
-                    cls._render_line_count_chunks(
-                        line_counts=frequency.line_counts,
-                        total_lines=aggregation_result.total_lines,
-                    ),
-                )
+        for frequency in aggregation_result.frequencies.values():
+            max_line_count_chunks = max(
+                max_line_count_chunks,
+                cls._count_line_count_chunks(
+                    line_counts=frequency.line_counts,
+                    total_lines=aggregation_result.total_lines,
+                ),
             )
 
-        return rendered_rows
+        return max_line_count_chunks
+
+    @classmethod
+    def _count_line_count_chunks(
+        cls, line_counts: dict[int, int], total_lines: int
+    ) -> int:
+        chunk_count = sum(
+            1
+            for _ in cls._iter_line_count_chunk_parts(
+                line_counts=line_counts,
+                total_lines=total_lines,
+            )
+        )
+        return chunk_count or 1
 
     @classmethod
     def _render_line_count_chunks(
         cls, line_counts: dict[int, int], total_lines: int
     ) -> list[str]:
-        chunks: list[str] = []
+        return [
+            ",".join(chunk_parts)
+            for chunk_parts in cls._iter_line_count_chunk_parts(
+                line_counts=line_counts,
+                total_lines=total_lines,
+            )
+        ]
+
+    @classmethod
+    def _iter_line_count_chunk_parts(
+        cls, line_counts: dict[int, int], total_lines: int
+    ):
         current_chunk_parts: list[str] = []
         current_chunk_length = 0
 
@@ -93,7 +113,7 @@ class OpenpyxlReportWriter:
                 current_chunk_parts
                 and current_chunk_length + additional_length > cls.MAX_CELL_LENGTH
             ):
-                chunks.append(",".join(current_chunk_parts))
+                yield current_chunk_parts
                 current_chunk_parts = [token]
                 current_chunk_length = len(token)
                 continue
@@ -102,6 +122,4 @@ class OpenpyxlReportWriter:
             current_chunk_length += additional_length
 
         if current_chunk_parts:
-            chunks.append(",".join(current_chunk_parts))
-
-        return chunks
+            yield current_chunk_parts

@@ -1,4 +1,5 @@
-from app.infrastructure.reports.openpyxl_report_writer import OpenpyxlReportWriter
+from app.infrastructure.reports.openpyxl_report_writer import \
+    OpenpyxlReportWriter
 
 
 def test_render_line_count_chunks_expands_missing_values_with_zero() -> None:

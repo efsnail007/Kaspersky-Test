@@ -1,6 +1,7 @@
 import pytest
 
-from app.infrastructure.morphology.pymorphy_word_normalizer import PymorphyWordNormalizer
+from app.infrastructure.morphology.pymorphy_word_normalizer import \
+    PymorphyWordNormalizer
 
 
 @pytest.mark.parametrize(
@@ -35,7 +36,9 @@ from app.infrastructure.morphology.pymorphy_word_normalizer import PymorphyWordN
         ("стекла", "стекло"),
     ],
 )
-def test_normalizer_handles_expected_and_edge_case_tokens(token: str, expected_normal_form: str) -> None:
+def test_normalizer_handles_expected_and_edge_case_tokens(
+    token: str, expected_normal_form: str
+) -> None:
     normalizer = PymorphyWordNormalizer()
 
     normalized = normalizer.normalize(token)

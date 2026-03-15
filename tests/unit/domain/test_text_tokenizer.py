@@ -11,7 +11,10 @@ from app.domain.services.text_tokenizer import TextTokenizer
         ("123 45test test45 _private __ init_", ["test", "test", "private", "init"]),
         (" \n\t ... 123 _ ", []),
         ("word слово mixedСлово", ["word", "слово", "mixedслово"]),
-        ("-слово слово- semi-structured -- test--case", ["слово", "слово", "semi-structured", "test", "case"]),
+        (
+            "-слово слово- semi-structured -- test--case",
+            ["слово", "слово", "semi-structured", "test", "case"],
+        ),
         ("", []),
         ("---", []),
         ("1 22 333", []),

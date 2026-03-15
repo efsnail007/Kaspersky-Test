@@ -1,8 +1,9 @@
-import pytest
-
 from pathlib import Path
 
-from app.application.use_cases.process_report_file import ProcessReportFileUseCase
+import pytest
+
+from app.application.use_cases.process_report_file import \
+    ProcessReportFileUseCase
 from app.domain.services.frequency_aggregator import FrequencyAggregationResult
 
 
@@ -21,7 +22,9 @@ class StubReportWriter:
     def __init__(self) -> None:
         self.destination_paths: list[Path] = []
 
-    def write(self, destination_path: Path, aggregation_result: FrequencyAggregationResult) -> None:
+    def write(
+        self, destination_path: Path, aggregation_result: FrequencyAggregationResult
+    ) -> None:
         self.destination_paths.append(destination_path)
 
 
@@ -37,7 +40,9 @@ def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
         report_writer=report_writer,
     )
 
-    result = use_case.execute(source_path=source_path, destination_path=existing_destination)
+    result = use_case.execute(
+        source_path=source_path, destination_path=existing_destination
+    )
 
     assert result.destination_path.parent == tmp_path
     assert result.destination_path.suffix == ".xlsx"

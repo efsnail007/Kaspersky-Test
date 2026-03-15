@@ -56,7 +56,9 @@ def test_process_export_job_persists_actual_result_path(
         yield object()
 
     monkeypatch.setattr(export_report_task, "SessionLocal", stub_session_local)
-    monkeypatch.setattr(export_report_task, "PostgresJobRepository", lambda session: repository)
+    monkeypatch.setattr(
+        export_report_task, "PostgresJobRepository", lambda session: repository
+    )
     monkeypatch.setattr(
         export_report_task,
         "build_process_report_file_use_case",

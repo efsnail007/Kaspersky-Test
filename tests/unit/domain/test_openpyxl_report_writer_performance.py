@@ -1,6 +1,7 @@
 from app.domain.entities.word_frequency import WordFrequency
 from app.domain.services.frequency_aggregator import FrequencyAggregationResult
-from app.infrastructure.reports.openpyxl_report_writer import OpenpyxlReportWriter
+from app.infrastructure.reports.openpyxl_report_writer import \
+    OpenpyxlReportWriter
 
 
 def test_write_renders_line_count_chunks_once_per_row(tmp_path, monkeypatch) -> None:
@@ -23,7 +24,11 @@ def test_write_renders_line_count_chunks_once_per_row(tmp_path, monkeypatch) -> 
     monkeypatch.setattr(
         OpenpyxlReportWriter,
         "_render_line_count_chunks",
-        classmethod(lambda cls, line_counts, total_lines: counting_render(line_counts, total_lines)),
+        classmethod(
+            lambda cls, line_counts, total_lines: counting_render(
+                line_counts, total_lines
+            )
+        ),
     )
 
     writer.write(tmp_path / "report.xlsx", result)
