@@ -9,5 +9,4 @@ class ReportWriter(Protocol):
         self,
         destination_path: Path,
         aggregation_result: FrequencyAggregationResult,
-    ) -> None:
-        ...
+    ) -> None: ...

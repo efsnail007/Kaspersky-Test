@@ -1,29 +1,12 @@
-import argparse
-from pathlib import Path
+from fastapi import FastAPI
 
-from app.application.use_cases.process_report_file import \
-    build_default_use_case
-from app.infrastructure.morphology.pymorphy_word_normalizer import \
-    PymorphyWordNormalizer
+from app.api.routes.report import router as report_router
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Build xlsx report from a text file.")
-    parser.add_argument("source", type=Path, help="Path to source text file")
-    parser.add_argument("destination", type=Path, help="Path to destination xlsx file")
-    args = parser.parse_args()
-
-    use_case = build_default_use_case(normalizer=PymorphyWordNormalizer())
-    result = use_case.execute(
-        source_path=args.source, destination_path=args.destination
-    )
-    print(
-        "Processed "
-        f"{result.aggregation_result.total_lines} lines and "
-        f"{len(result.aggregation_result.frequencies)} unique normalized word forms. "
-        f"Saved to {result.destination_path}"
-    )
+def create_app() -> FastAPI:
+    app = FastAPI(title="Kaspersky Test")
+    app.include_router(report_router)
+    return app
 
 
-if __name__ == "__main__":
-    main()
+app = create_app()

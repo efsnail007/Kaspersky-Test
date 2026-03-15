@@ -20,7 +20,7 @@
 - `pymorphy3` для нормализации русских словоформ
 - `openpyxl` в режиме `write_only` для генерации xlsx
 - `pytest` для тестов
-- запуск приложения и инфраструктурных компонентов планируется через контейнеры
+- запуск приложения и инфраструктурных компонентов осуществляется через контейнеры
 
 ## Планируемая форма API
 
@@ -72,3 +72,17 @@
 - вырос бы объем кода, не связанного напрямую с основной логикой решения задачи.
 
 Поэтому зафиксирован компромиссный вариант с RabbitMQ, Celery, PostgreSQL и локальным файловым хранилищем без дополнительного усложнения архитектуры сверх этого.
+
+## Запуск
+
+Основной способ запуска проекта предполагается через контейнеры:
+- `api` с FastAPI
+- `worker` с Celery
+- `postgres` для метаданных задач
+- `rabbitmq` как брокер
+
+Конфигурация задается через корневой `.env`.
+Для этого подготовлены:
+- [docker-compose.yml](/Users/snail/Desktop/Kaspersky_Test/docker-compose.yml)
+- [api.Dockerfile](/Users/snail/Desktop/Kaspersky_Test/docker/api.Dockerfile)
+- [worker.Dockerfile](/Users/snail/Desktop/Kaspersky_Test/docker/worker.Dockerfile)

@@ -28,6 +28,8 @@ class StubReportWriter:
 def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
     source_path = tmp_path / "report.txt"
     source_path.write_text("житель\n", encoding="utf-8")
+    existing_destination = tmp_path / "report.xlsx"
+    existing_destination.write_text("existing", encoding="utf-8")
 
     report_writer = StubReportWriter()
     use_case = ProcessReportFileUseCase(
@@ -35,7 +37,7 @@ def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
         report_writer=report_writer,
     )
 
-    result = use_case.execute(source_path=source_path, destination_path=tmp_path / "report.xlsx")
+    result = use_case.execute(source_path=source_path, destination_path=existing_destination)
 
     assert result.destination_path.parent == tmp_path
     assert result.destination_path.suffix == ".xlsx"

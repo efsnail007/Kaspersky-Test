@@ -1,18 +1,12 @@
 from functools import lru_cache
 
-from app.domain.services.word_normalizer import WordNormalizer
+import pymorphy3
 
-try:
-    import pymorphy3
-except ImportError:  # pragma: no cover - exercised only when dependency is missing.
-    pymorphy3 = None
+from app.domain.services.word_normalizer import WordNormalizer
 
 
 class PymorphyWordNormalizer(WordNormalizer):
     def __init__(self) -> None:
-        if pymorphy3 is None:
-            raise RuntimeError("pymorphy3 is required to use PymorphyWordNormalizer")
-
         self._morph = pymorphy3.MorphAnalyzer()
 
     def normalize(self, token: str) -> str | None:

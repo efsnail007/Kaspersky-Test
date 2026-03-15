@@ -1,11 +1,8 @@
 from pathlib import Path
 
-from app.domain.services.frequency_aggregator import FrequencyAggregationResult
+from openpyxl import Workbook
 
-try:
-    from openpyxl import Workbook
-except ImportError:  # pragma: no cover - exercised only when dependency is missing.
-    Workbook = None
+from app.domain.services.frequency_aggregator import FrequencyAggregationResult
 
 
 class OpenpyxlReportWriter:
@@ -14,9 +11,6 @@ class OpenpyxlReportWriter:
     def write(
         self, destination_path: Path, aggregation_result: FrequencyAggregationResult
     ) -> None:
-        if Workbook is None:
-            raise RuntimeError("openpyxl is required to write xlsx reports")
-
         destination_path.parent.mkdir(parents=True, exist_ok=True)
 
         workbook = Workbook(write_only=True)

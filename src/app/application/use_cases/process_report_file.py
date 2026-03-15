@@ -44,6 +44,9 @@ class ProcessReportFileUseCase:
 
     @staticmethod
     def _build_unique_destination_path(destination_path: Path) -> Path:
+        if not destination_path.exists():
+            return destination_path
+
         suffix = destination_path.suffix or ".xlsx"
         stem = (
             destination_path.stem if destination_path.suffix else destination_path.name
@@ -53,7 +56,13 @@ class ProcessReportFileUseCase:
         return destination_path.with_name(filename)
 
 
-def build_default_use_case(normalizer: WordNormalizer) -> ProcessReportFileUseCase:
-    aggregator = FrequencyAggregator(word_normalizer=normalizer)
+def build_default_use_case(
+    normalizer: WordNormalizer,
+    chunk_size: int = FrequencyAggregator.DEFAULT_CHUNK_SIZE,
+) -> ProcessReportFileUseCase:
+    aggregator = FrequencyAggregator(
+        word_normalizer=normalizer,
+        chunk_size=chunk_size,
+    )
     report_writer = OpenpyxlReportWriter()
     return ProcessReportFileUseCase(aggregator=aggregator, report_writer=report_writer)
