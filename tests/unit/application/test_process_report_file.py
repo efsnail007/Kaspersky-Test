@@ -29,6 +29,8 @@ class StubReportWriter:
 
 
 def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
+    """Проверяет генерацию уникального имени, если файл отчета уже существует."""
+
     source_path = tmp_path / "report.txt"
     source_path.write_text("житель\n", encoding="utf-8")
     existing_destination = tmp_path / "report.xlsx"
@@ -51,6 +53,8 @@ def test_use_case_generates_unique_destination_filename(tmp_path: Path) -> None:
 
 
 def test_use_case_fails_on_invalid_utf8_input(tmp_path: Path) -> None:
+    """Проверяет ошибку обработки при чтении файла с невалидным UTF-8."""
+
     source_path = tmp_path / "broken.txt"
     source_path.write_bytes(b"\xff\xfe\xfa")
 

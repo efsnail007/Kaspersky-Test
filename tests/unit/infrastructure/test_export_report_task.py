@@ -40,6 +40,8 @@ class StubRepository:
 def test_process_export_job_persists_actual_result_path(
     monkeypatch, tmp_path: Path
 ) -> None:
+    """Проверяет сохранение фактического пути к сгенерированному отчету."""
+
     job = ExportJob(
         id="job-1",
         source_file_name="report.txt",
@@ -88,6 +90,8 @@ def test_process_export_job_persists_actual_result_path(
 
 
 def test_process_export_job_does_not_mask_missing_job_error(monkeypatch) -> None:
+    """Проверяет, что отсутствие job не скрывается дополнительным обновлением статуса."""
+
     repository = StubRepository(job=None)
 
     @asynccontextmanager

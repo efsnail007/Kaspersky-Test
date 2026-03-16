@@ -3,6 +3,8 @@ from app.infrastructure.reports.openpyxl_report_writer import \
 
 
 def test_render_line_count_chunks_expands_missing_values_with_zero() -> None:
+    """Проверяет заполнение пропущенных строк нулями при рендеринге counts."""
+
     rendered = OpenpyxlReportWriter._render_line_count_chunks(
         line_counts={2: 1, 4: 2},
         total_lines=4,
@@ -12,6 +14,8 @@ def test_render_line_count_chunks_expands_missing_values_with_zero() -> None:
 
 
 def test_render_line_count_chunks_splits_long_values_into_adjacent_cells() -> None:
+    """Проверяет разбиение длинной строки counts на соседние ячейки."""
+
     original_limit = OpenpyxlReportWriter.MAX_CELL_LENGTH
     OpenpyxlReportWriter.MAX_CELL_LENGTH = 5
 

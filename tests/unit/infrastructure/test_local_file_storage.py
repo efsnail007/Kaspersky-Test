@@ -52,6 +52,8 @@ def _build_settings(tmp_path: Path) -> Settings:
 def test_save_upload_rejects_invalid_utf8_and_removes_partial_file(
     tmp_path: Path,
 ) -> None:
+    """Проверяет откат частично записанного файла при невалидном UTF-8."""
+
     storage = LocalFileStorage(_build_settings(tmp_path))
     destination = tmp_path / "uploads" / "broken.txt"
     source = StubBinaryFile([b"\xd0\x9f\xd1\x80", b"\xff"])

@@ -39,6 +39,8 @@ from app.infrastructure.morphology.pymorphy_word_normalizer import \
 def test_normalizer_handles_expected_and_edge_case_tokens(
     token: str, expected_normal_form: str
 ) -> None:
+    """Проверяет нормализацию типовых и пограничных токенов."""
+
     normalizer = PymorphyWordNormalizer()
 
     normalized = normalizer.normalize(token)

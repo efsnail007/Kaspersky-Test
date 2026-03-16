@@ -28,6 +28,8 @@ class StubCreateExportJobUseCase:
 
 
 def test_create_export_job_accepts_valid_utf8_text_file() -> None:
+    """Проверяет успешное создание job для валидного UTF-8 файла."""
+
     stub_use_case = StubCreateExportJobUseCase()
     app.dependency_overrides[get_create_export_job_use_case] = lambda: stub_use_case
 
@@ -44,6 +46,8 @@ def test_create_export_job_accepts_valid_utf8_text_file() -> None:
 
 
 def test_create_export_job_rejects_invalid_utf8_file() -> None:
+    """Проверяет возврат 400 для файла с невалидной UTF-8 кодировкой."""
+
     stub_use_case = StubCreateExportJobUseCase()
     app.dependency_overrides[get_create_export_job_use_case] = lambda: stub_use_case
 

@@ -40,6 +40,8 @@ from app.domain.services.text_tokenizer import TextTokenizer
     ],
 )
 def test_tokenizer_handles_edge_cases(text: str, expected_tokens: list[str]) -> None:
+    """Проверяет токенизацию смешанных и пограничных входных случаев."""
+
     tokenizer = TextTokenizer()
 
     tokens = tokenizer.tokenize(text)

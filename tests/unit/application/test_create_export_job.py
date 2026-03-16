@@ -78,6 +78,8 @@ class FailingTaskDispatcher:
 
 
 def test_create_export_job_marks_job_failed_when_dispatch_fails(tmp_path: Path) -> None:
+    """Проверяет перевод job в failed при ошибке отправки в очередь."""
+
     file_storage = StubFileStorage(tmp_path)
     job_repository = StubJobRepository()
     use_case = CreateExportJobUseCase(

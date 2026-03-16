@@ -5,6 +5,8 @@ from app.infrastructure.reports.openpyxl_report_writer import \
 
 
 def test_write_renders_line_count_chunks_once_per_row(tmp_path, monkeypatch) -> None:
+    """Проверяет, что counts для строки отчета вычисляются один раз."""
+
     writer = OpenpyxlReportWriter()
     result = FrequencyAggregationResult(
         total_lines=3,
